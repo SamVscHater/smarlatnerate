@@ -1,0 +1,680 @@
+{
+	"geode": "6.0.0",
+	"gd": {
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
+	},
+	"version": "v1.1.1",
+	"id": "smart.alternate-spam-assist",
+	"name": "Alternate Spam Assist",
+	"developer": "SamlolGD",
+	"description": "Detects when you start spamming and takes over with an alternate spam.",
+	"settings": {
+		"title-general": {
+			"type": "title",
+			"name": "General"
+		},
+		"enabled": {
+			"type": "bool",
+			"name": "Enabled",
+			"description": "Master switch for the assist.",
+			"default": true
+		},
+		"mode": {
+			"type": "string",
+			"name": "Spam Speed Mode",
+			"description": "Match: copies your detected speed (smoothed and kept perfectly even). Fixed: always uses the Fixed CPS setting.",
+			"default": "Match",
+			"one-of": [
+				"Match",
+				"Fixed"
+			]
+		},
+		"fixed-cps": {
+			"type": "float",
+			"name": "Fixed CPS",
+			"description": "Spam speed used in Fixed mode.",
+			"default": 12.0,
+			"min": 3.0,
+			"max": 30.0,
+			"control": {
+				"slider": true,
+				"input": true
+			}
+		},
+		"max-cps": {
+			"type": "float",
+			"name": "Max CPS Cap",
+			"description": "The assist never clicks faster than this.",
+			"default": 20.0,
+			"min": 5.0,
+			"max": 40.0,
+			"control": {
+				"slider": true,
+				"input": true
+			}
+		},
+		"duty-cycle": {
+			"type": "int",
+			"name": "Hold Percentage",
+			"description": "How much of each click cycle the button is held down (50 = equal press and release).",
+			"default": 50,
+			"min": 10,
+			"max": 90,
+			"control": {
+				"slider": true,
+				"input": true
+			}
+		},
+		"alternate-players": {
+			"type": "bool",
+			"name": "Alternate Players (Dual)",
+			"description": "In dual mode, each auto click goes to Player 1 then Player 2 alternately instead of both at once.",
+			"default": false
+		},
+		"show-indicator": {
+			"type": "bool",
+			"name": "Show Indicator",
+			"description": "Shows a small label in the top left while the assist is active.",
+			"default": true
+		},
+		"show-touch-controls": {
+			"type": "bool",
+			"name": "On-Screen Buttons",
+			"description": "Phones only: show UP / DN / AH buttons in the level to force the wave up or down and switch look ahead on or off.",
+			"default": true,
+			"platforms": [
+				"android",
+				"ios"
+			]
+		},
+		"title-detection": {
+			"type": "title",
+			"name": "Detection"
+		},
+		"cps-threshold": {
+			"type": "float",
+			"name": "Activation CPS",
+			"description": "The assist kicks in once your real clicking speed reaches this many clicks per second.",
+			"default": 8.0,
+			"min": 3.0,
+			"max": 30.0,
+			"control": {
+				"slider": true,
+				"input": true
+			}
+		},
+		"min-clicks": {
+			"type": "int",
+			"name": "Min Clicks To Detect",
+			"description": "How many clicks inside the detection window are needed before the CPS is trusted.",
+			"default": 5,
+			"min": 3,
+			"max": 15,
+			"control": {
+				"slider": true,
+				"input": true
+			}
+		},
+		"window-ms": {
+			"type": "int",
+			"name": "Detection Window (ms)",
+			"description": "How far back clicks are counted when measuring CPS.",
+			"default": 1000,
+			"min": 300,
+			"max": 3000,
+			"control": {
+				"slider": true,
+				"input": true
+			}
+		},
+		"smart-detect": {
+			"type": "bool",
+			"name": "Smart Detect",
+			"description": "Only activates when your clicks look like real rhythmic spam (even timing, not slowing down), not just a quick burst of normal timing clicks. Also never activates while dead.",
+			"default": true
+		},
+		"consistency": {
+			"type": "float",
+			"name": "Smart Detect Tolerance",
+			"description": "Max timing variation allowed between clicks (0.05 = very strict, 1.0 = very loose). Only used if Smart Detect is on.",
+			"default": 0.35,
+			"min": 0.05,
+			"max": 1.0,
+			"control": {
+				"slider": true,
+				"input": true
+			}
+		},
+		"alternate-detect": {
+			"type": "bool",
+			"name": "Alternate Detection",
+			"description": "Only activates when you are really alternating up and down: short, even presses with short, even gaps between them (press, release, press, release). Holds and uneven tapping won't trigger it. (Off by default on mobile, where two-finger spamming overlaps presses.)",
+			"default": {
+				"win": true,
+				"mac": true,
+				"android": false,
+				"ios": false
+			}
+		},
+		"alternate-tolerance": {
+			"type": "float",
+			"name": "Alternation Tolerance",
+			"description": "How much your press lengths and gaps may vary and still count as alternating (0.1 = very strict, 1.0 = very loose). Only used if Alternate Detection is on.",
+			"default": 0.5,
+			"min": 0.1,
+			"max": 1.0,
+			"control": {
+				"slider": true,
+				"input": true
+			},
+			"enable-if": "alternate-detect"
+		},
+		"hold-release-ms": {
+			"type": "int",
+			"name": "Hold Override (ms)",
+			"description": "If you hold the button longer than this, the assist hands control back to you immediately.",
+			"default": 250,
+			"min": 100,
+			"max": 1000,
+			"control": {
+				"slider": true,
+				"input": true
+			}
+		},
+		"idle-timeout-ms": {
+			"type": "int",
+			"name": "Stop When Idle (ms)",
+			"description": "The assist stops this long after your last real click.",
+			"default": 400,
+			"min": 150,
+			"max": 2000,
+			"control": {
+				"slider": true,
+				"input": true
+			}
+		},
+		"title-wave": {
+			"type": "title",
+			"name": "Wave"
+		},
+		"wave-direction": {
+			"type": "string",
+			"name": "Wave Spam Direction",
+			"description": "Wave only. Match Me: recognises if your zigzag climbs, falls or runs straight and keeps that direction. Straight / Up / Down: always use that direction.",
+			"default": "Match Me",
+			"one-of": [
+				"Match Me",
+				"Straight",
+				"Up",
+				"Down"
+			]
+		},
+		"wave-steepness": {
+			"type": "int",
+			"name": "Wave Up/Down Steepness (%)",
+			"description": "How much of each click cycle the button is held when the direction is forced to Up (Down uses the opposite). Higher = steeper.",
+			"default": 70,
+			"min": 55,
+			"max": 90,
+			"control": {
+				"slider": true,
+				"input": true
+			}
+		},
+		"wave-deadzone": {
+			"type": "int",
+			"name": "Straight Dead Zone (%)",
+			"description": "In Match Me mode, a zigzag within this many percent of perfectly even counts as straight and is snapped to a perfectly straight line.",
+			"default": 7,
+			"min": 0,
+			"max": 20,
+			"control": {
+				"slider": true,
+				"input": true
+			}
+		},
+		"wave-force-strength": {
+			"type": "int",
+			"name": "Force Up/Down Strength (%)",
+			"description": "How much of each click cycle the button is held (up) or released (down) while a force key or button is on. 100 = hold or release completely.",
+			"default": 85,
+			"min": 60,
+			"max": 100,
+			"control": {
+				"slider": true,
+				"input": true
+			}
+		},
+		"wave-up-key": {
+			"type": "keybind",
+			"name": "Force Wave Up",
+			"description": "Hold to make the wave go up right away. Change this in Geometry Dash's in-game Keybindings screen. On Android this needs a physical or Bluetooth keyboard (the on-screen UP / DN buttons work without one). Wave only.",
+			"default": [
+				"I"
+			],
+			"category": "gameplay"
+		},
+		"wave-down-key": {
+			"type": "keybind",
+			"name": "Force Wave Down",
+			"description": "Hold to make the wave go down right away. Change this in Geometry Dash's in-game Keybindings screen. On Android this needs a physical or Bluetooth keyboard (the on-screen UP / DN buttons work without one). Wave only.",
+			"default": [
+				"K"
+			],
+			"category": "gameplay"
+		},
+		"title-ship": {
+			"type": "title",
+			"name": "Ship"
+		},
+		"ship-straight": {
+			"type": "bool",
+			"name": "Ship Straight Flight",
+			"description": "In the ship gamemode, the assist adjusts how long each click is held so the ship flies perfectly straight at your CPS.",
+			"default": true
+		},
+		"ship-correction": {
+			"type": "float",
+			"name": "Ship Correction Strength",
+			"description": "How hard the ship is steered back to its locked height. Raise it if the ship drifts, lower it if it wobbles.",
+			"default": 1.0,
+			"min": 0.2,
+			"max": 3.0,
+			"control": {
+				"slider": true,
+				"input": true
+			}
+		},
+		"title-human": {
+			"type": "title",
+			"name": "Humanization"
+		},
+		"humanize": {
+			"type": "bool",
+			"name": "Humanization",
+			"description": "Adds natural variation to the spam so it doesn't look perfectly robotic.",
+			"default": true
+		},
+		"humanize-timing": {
+			"type": "float",
+			"name": "Timing Variation (%)",
+			"description": "Random variation applied to each press and release.",
+			"default": 10.0,
+			"min": 0.0,
+			"max": 40.0,
+			"control": {
+				"slider": true,
+				"input": true
+			}
+		},
+		"humanize-drift": {
+			"type": "float",
+			"name": "CPS Drift",
+			"description": "How far (in CPS) the spam speed slowly wanders up and down, like a real hand.",
+			"default": 0.5,
+			"min": 0.0,
+			"max": 3.0,
+			"control": {
+				"slider": true,
+				"input": true
+			}
+		},
+		"humanize-miss": {
+			"type": "float",
+			"name": "Missed Click Chance (%)",
+			"description": "Chance that a click is skipped. Never applies in the ship gamemode.",
+			"default": 0.0,
+			"min": 0.0,
+			"max": 10.0,
+			"control": {
+				"slider": true,
+				"input": true
+			}
+		},
+		"humanize-ship": {
+			"type": "bool",
+			"name": "Humanize In Ship",
+			"description": "Also apply humanization in the ship gamemode. This makes the flight slightly less straight.",
+			"default": false
+		},
+		"title-exp": {
+			"type": "title",
+			"name": "Experimental",
+			"description": "Turn on 'Use Experimental Settings' and these free sliders replace the normal ones."
+		},
+		"exp-override": {
+			"type": "bool",
+			"name": "Use Experimental Settings",
+			"description": "When on, the experimental sliders below replace the matching normal settings (and the delays apply). Turn off to go back to the normal ones.",
+			"default": false
+		},
+		"exp-lookahead": {
+			"type": "bool",
+			"name": "Look Ahead (Wave)",
+			"description": "Experimental. Reads the level in front of you and follows the corridor: spam climbs if the path goes up next and falls if it goes down next. Works on its own, no other experimental toggle needed.",
+			"default": false
+		},
+		"exp-lookahead-distance": {
+			"type": "float",
+			"name": "Look Ahead Distance",
+			"description": "How far ahead (in level units, 30 = one block) the look ahead reads the corridor.",
+			"default": 240.0,
+			"min": 60.0,
+			"max": 800.0,
+			"control": {
+				"slider": true,
+				"input": true,
+				"slider-step": 0.01
+			},
+			"enable-if": "exp-lookahead"
+		},
+		"la-strength": {
+			"type": "int",
+			"name": "Look Ahead Strength (%)",
+			"description": "How strongly the corridor slope ahead steers the spam. 100 follows the corridor exactly, more exaggerates it, less softens it.",
+			"default": 100,
+			"min": 10,
+			"max": 300,
+			"control": {
+				"slider": true,
+				"input": true
+			}
+		},
+		"la-smoothing": {
+			"type": "int",
+			"name": "Look Ahead Smoothing (%)",
+			"description": "Higher = steadier but slower to react to a new slope. Lower = reacts quickly but can jitter.",
+			"default": 70,
+			"min": 0,
+			"max": 95,
+			"control": {
+				"slider": true,
+				"input": true
+			}
+		},
+		"la-min-slope": {
+			"type": "int",
+			"name": "Look Ahead Min Slope (%)",
+			"description": "Slopes flatter than this are treated as perfectly straight.",
+			"default": 12,
+			"min": 0,
+			"max": 60,
+			"control": {
+				"slider": true,
+				"input": true
+			}
+		},
+		"la-max-hold": {
+			"type": "int",
+			"name": "Look Ahead Max Hold (%)",
+			"description": "The most (or, mirrored, the least) of each click cycle the button is held while following a slope.",
+			"default": 90,
+			"min": 60,
+			"max": 100,
+			"control": {
+				"slider": true,
+				"input": true
+			}
+		},
+		"exp-cps-threshold": {
+			"type": "float",
+			"name": "Activation CPS",
+			"description": "Free version of Activation CPS.",
+			"default": 8.0,
+			"min": 1.0,
+			"max": 60.0,
+			"control": {
+				"slider": true,
+				"input": true,
+				"slider-step": 0.01
+			},
+			"enable-if": "exp-override"
+		},
+		"exp-min-clicks": {
+			"type": "float",
+			"name": "Min Clicks To Detect",
+			"description": "Free version of Min Clicks To Detect.",
+			"default": 5.0,
+			"min": 2.0,
+			"max": 40.0,
+			"control": {
+				"slider": true,
+				"input": true,
+				"slider-step": 0.01
+			},
+			"enable-if": "exp-override"
+		},
+		"exp-window-ms": {
+			"type": "float",
+			"name": "Detection Window (ms)",
+			"description": "Free version of Detection Window.",
+			"default": 1000.0,
+			"min": 100.0,
+			"max": 6000.0,
+			"control": {
+				"slider": true,
+				"input": true,
+				"slider-step": 0.01
+			},
+			"enable-if": "exp-override"
+		},
+		"exp-consistency": {
+			"type": "float",
+			"name": "Smart Detect Tolerance",
+			"description": "Free version of Smart Detect Tolerance.",
+			"default": 0.35,
+			"min": 0.01,
+			"max": 3.0,
+			"control": {
+				"slider": true,
+				"input": true,
+				"slider-step": 0.01
+			},
+			"enable-if": "exp-override"
+		},
+		"exp-alternate-tolerance": {
+			"type": "float",
+			"name": "Alternation Tolerance",
+			"description": "Free version of Alternation Tolerance.",
+			"default": 0.5,
+			"min": 0.02,
+			"max": 3.0,
+			"control": {
+				"slider": true,
+				"input": true,
+				"slider-step": 0.01
+			},
+			"enable-if": "exp-override"
+		},
+		"exp-hold-release-ms": {
+			"type": "float",
+			"name": "Hold Override (ms)",
+			"description": "Free version of Hold Override.",
+			"default": 250.0,
+			"min": 20.0,
+			"max": 3000.0,
+			"control": {
+				"slider": true,
+				"input": true,
+				"slider-step": 0.01
+			},
+			"enable-if": "exp-override"
+		},
+		"exp-idle-timeout-ms": {
+			"type": "float",
+			"name": "Stop When Idle (ms)",
+			"description": "Free version of Stop When Idle.",
+			"default": 400.0,
+			"min": 50.0,
+			"max": 5000.0,
+			"control": {
+				"slider": true,
+				"input": true,
+				"slider-step": 0.01
+			},
+			"enable-if": "exp-override"
+		},
+		"exp-fixed-cps": {
+			"type": "float",
+			"name": "Fixed CPS",
+			"description": "Free version of Fixed CPS.",
+			"default": 12.0,
+			"min": 1.0,
+			"max": 120.0,
+			"control": {
+				"slider": true,
+				"input": true,
+				"slider-step": 0.01
+			},
+			"enable-if": "exp-override"
+		},
+		"exp-max-cps": {
+			"type": "float",
+			"name": "Max CPS Cap",
+			"description": "Free version of Max CPS Cap. Can go far beyond the normal limit.",
+			"default": 20.0,
+			"min": 2.0,
+			"max": 240.0,
+			"control": {
+				"slider": true,
+				"input": true,
+				"slider-step": 0.01
+			},
+			"enable-if": "exp-override"
+		},
+		"exp-duty-cycle": {
+			"type": "float",
+			"name": "Hold Percentage",
+			"description": "Free version of Hold Percentage.",
+			"default": 50.0,
+			"min": 1.0,
+			"max": 99.0,
+			"control": {
+				"slider": true,
+				"input": true,
+				"slider-step": 0.01
+			},
+			"enable-if": "exp-override"
+		},
+		"exp-wave-steepness": {
+			"type": "float",
+			"name": "Wave Up/Down Steepness (%)",
+			"description": "Free version of Wave Steepness.",
+			"default": 70.0,
+			"min": 50.0,
+			"max": 99.0,
+			"control": {
+				"slider": true,
+				"input": true,
+				"slider-step": 0.01
+			},
+			"enable-if": "exp-override"
+		},
+		"exp-wave-deadzone": {
+			"type": "float",
+			"name": "Straight Dead Zone (%)",
+			"description": "Free version of Straight Dead Zone.",
+			"default": 7.0,
+			"min": 0.0,
+			"max": 40.0,
+			"control": {
+				"slider": true,
+				"input": true,
+				"slider-step": 0.01
+			},
+			"enable-if": "exp-override"
+		},
+		"exp-ship-correction": {
+			"type": "float",
+			"name": "Ship Correction Strength",
+			"description": "Free version of Ship Correction Strength.",
+			"default": 1.0,
+			"min": 0.05,
+			"max": 10.0,
+			"control": {
+				"slider": true,
+				"input": true,
+				"slider-step": 0.01
+			},
+			"enable-if": "exp-override"
+		},
+		"exp-humanize-timing": {
+			"type": "float",
+			"name": "Timing Variation (%)",
+			"description": "Free version of Timing Variation.",
+			"default": 10.0,
+			"min": 0.0,
+			"max": 100.0,
+			"control": {
+				"slider": true,
+				"input": true,
+				"slider-step": 0.01
+			},
+			"enable-if": "exp-override"
+		},
+		"exp-humanize-drift": {
+			"type": "float",
+			"name": "CPS Drift",
+			"description": "Free version of CPS Drift.",
+			"default": 0.5,
+			"min": 0.0,
+			"max": 10.0,
+			"control": {
+				"slider": true,
+				"input": true,
+				"slider-step": 0.01
+			},
+			"enable-if": "exp-override"
+		},
+		"exp-humanize-miss": {
+			"type": "float",
+			"name": "Missed Click Chance (%)",
+			"description": "Free version of Missed Click Chance.",
+			"default": 0.0,
+			"min": 0.0,
+			"max": 50.0,
+			"control": {
+				"slider": true,
+				"input": true,
+				"slider-step": 0.01
+			},
+			"enable-if": "exp-override"
+		},
+		"exp-release-delay-ms": {
+			"type": "float",
+			"name": "Release Delay (ms)",
+			"description": "Extra time added to every release phase.",
+			"default": 0.0,
+			"min": 0.0,
+			"max": 500.0,
+			"control": {
+				"slider": true,
+				"input": true,
+				"slider-step": 0.01
+			},
+			"enable-if": "exp-override"
+		},
+		"exp-press-delay-ms": {
+			"type": "float",
+			"name": "Press Delay (ms)",
+			"description": "Extra time added to every press phase.",
+			"default": 0.0,
+			"min": 0.0,
+			"max": 500.0,
+			"control": {
+				"slider": true,
+				"input": true,
+				"slider-step": 0.01
+			},
+			"enable-if": "exp-override"
+		}
+	},
+	"resources": {
+		"sprites": [
+			"resources/ass_button.png"
+		]
+	}
+}
