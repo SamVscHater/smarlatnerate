@@ -1,0 +1,41 @@
+name: Build iOS mod
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-ios.yml'
+      - 'CMakeLists.txt'
+      - 'mod.json'
+      - 'src/**'
+      - 'resources/**'
+      - 'logo.png'
+      - 'about.md'
+      - 'changelog.md'
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Build for iOS
+        id: build
+        uses: geode-sdk/build-geode-mod@61a56c697aea9655e3f31c6c1b83870431f30434
+        with:
+          sdk: given
+          target: iOS
+      - name: Verify the iOS binary is packaged
+        working-directory: ${{ steps.build.outputs.build-output }}
+        run: |
+          unzip -p smart.alternate-spam-assist.geode smart.alternate-spam-assist.ios.dylib > ios.dylib
+          test "$(lipo -archs ios.dylib)" = arm64
+          xcrun vtool -show-build ios.dylib | grep -E 'platform[[:space:]]+IOS$'
+      - name: Upload iOS package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: Alternate Spam Assist iOS
+          path: ${{ steps.build.outputs.build-output }}/smart.alternate-spam-assist.geode
+          if-no-files-found: error
